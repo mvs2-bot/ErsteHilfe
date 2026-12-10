@@ -872,6 +872,16 @@
     .tabbar button[aria-current="page"] .ic {
       stroke-width: 2.2;
     }
+    /* Anzeigearten (mvs2-bot.github.io/docs/ANZEIGEARTEN.md): bewusst eine Spalte; Touch ≥ 44 px, QHD etwas größer */
+    @media (pointer: coarse) {
+      .header-call-btn, .theme-toggle { min-height: 44px; }
+      .theme-toggle { width: 44px; }
+      .mini-call { position: relative; }
+      .mini-call::after { content: ""; position: absolute; inset: -10px -6px; }
+    }
+    @media (min-width: 1600px) {
+      html { font-size: 17.5px; }
+    }
   </style>
 </head>
 <body>
