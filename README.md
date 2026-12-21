@@ -13,7 +13,7 @@ Offline-fähiger Erste-Hilfe-Leitfaden für den Notfall, direkt im Browser: [mvs
 
 - `index.html`: die komplette App (HTML, CSS, JS)
 - `sw.js`: Service Worker; bei neuen oder umbenannten Dateien die Cache-Version erhöhen
-- `shared/ios-nav.js`: gemeinsame Navigation wie in den anderen Apps (Original im Repo `mvs2-bot.github.io`)
+- `/shared/ios-nav.js`: gemeinsame Navigation, zentral aus dem Repo `mvs2-bot.github.io` geladen
 - `icon.svg`, `icons/`: App-Icon (Akzent Rot `#ff3b30`)
   - `favicon-32.png`, `icon-192.png`, `icon-512.png`: abgerundet, für Browser-Tab und Android
   - `apple-touch-icon.png` (180×180) und `icon-maskable-512.png`: randlos, iOS und Android runden selbst ab
