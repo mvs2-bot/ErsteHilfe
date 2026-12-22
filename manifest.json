@@ -9,6 +9,11 @@
   "orientation": "portrait",
   "background_color": "#f5f5f7",
   "theme_color": "#f5f5f7",
+  "shortcuts": [
+    { "name": "Wiederbelebung", "url": "./#panel-cpr", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Verschlucken", "url": "./#panel-atem", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Schlaganfall", "url": "./#panel-schlag", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ],
   "icons": [
     { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },

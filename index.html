@@ -29,7 +29,12 @@
     // Ohne gespeicherte Wahl folgt die Seite der Einstellung des Geräts.
     (function () {
       var t = null;
-      try { t = localStorage.getItem('overall-theme') || localStorage.getItem('dash-theme') || localStorage.getItem('erste-hilfe-theme'); } catch (e) {}
+      try {
+        t = localStorage.getItem('overall-theme');
+        var alt = localStorage.getItem('erste-hilfe-theme') || localStorage.getItem('dash-theme'); // frühere Schlüssel: einmal übernehmen
+        if (!t && alt) localStorage.setItem('overall-theme', t = alt);
+        localStorage.removeItem('erste-hilfe-theme');
+      } catch (e) {}
       if (t !== 'dark' && t !== 'light') t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
       document.documentElement.setAttribute('data-theme', t);
     })();
@@ -210,6 +215,35 @@
       width: 17px;
       height: 17px;
     }
+
+    /* Linien-Symbole im Text */
+    .em { width: 1.15em; height: 1.15em; flex: none; vertical-align: -0.2em; margin-right: 0.35em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .card-title .em { width: 22px; height: 22px; margin: 0; color: var(--accent); stroke-width: 1.9; }
+    .trauma-acc summary .em { color: var(--accent); margin-right: 8px; }
+    .sound-btn .em, .theme-toggle .em { margin: 0; }
+    .header-call-btn .em { margin: 0; }
+    .seg-btn .em { width: 15px; height: 15px; margin-right: 4px; }
+
+    /* Schnellsuche über alle Themen */
+    .find { width: 100%; max-width: 640px; max-height: 88vh; max-height: 88dvh; margin: auto; padding: 0; border: 0; border-radius: 20px; background: var(--bg); color: var(--text); }
+    .find[open] { display: flex; flex-direction: column; }
+    .find::backdrop { background: rgba(0, 0, 0, .45); }
+    .find-top { display: flex; gap: 8px; align-items: center; padding: 14px 14px 10px; }
+    .find-top input { flex: 1; min-width: 0; height: 46px; padding: 0 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); font: inherit; font-size: 16px; }
+    .find-close { height: 46px; padding: 0 8px; border: 0; background: none; color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
+    .find-list { overflow-y: auto; overscroll-behavior: contain; padding: 0 14px 14px; display: grid; gap: 8px; }
+    .find-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 9px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+    .find-item .em { width: 22px; height: 22px; margin: 0; color: var(--accent); }
+    .find-item strong { display: block; font-size: 0.92rem; }
+    .find-item small { display: block; font-size: 0.78rem; color: var(--text-secondary); }
+    .find-none { padding: 12px 4px; font-size: 0.88rem; color: var(--text-secondary); }
+    @media (max-width: 767.98px) { .find { margin: calc(8px + env(safe-area-inset-top, 0px)) auto auto; width: calc(100% - 16px); } }
+
+    /* Eigener Standort für den Notruf */
+    .loc-box { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); font-size: 0.85rem; }
+    .loc-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 0; border-radius: 10px; background: var(--blue-soft); color: var(--blue); font: inherit; font-weight: 700; cursor: pointer; }
+    .loc-out:not(:empty) { margin-top: 8px; }
+    .loc-out b { display: block; font-size: 1.15rem; font-variant-numeric: tabular-nums; user-select: all; }
 
     /* Main Layout */
     .container {
@@ -593,7 +627,6 @@
       font-weight: 700;
       display: flex;
       align-items: center;
-      justify-content: space-between;
       cursor: pointer;
       user-select: none;
     }
@@ -604,6 +637,7 @@
 
     details.trauma-acc summary::after {
       content: "›";
+      margin-left: auto;
       font-size: 1.25rem;
       line-height: 1;
       color: var(--text-secondary);
@@ -885,6 +919,39 @@
   </style>
 </head>
 <body>
+  <!-- Linien-Symbole (Lucide, ISC-Lizenz; „lungs“ selbst gezeichnet) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24"><path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z"/></symbol>
+    <symbol id="i-venus" viewBox="0 0 24 24"><path d="M12 15v7"/><path d="M9 19h6"/><circle cx="12" cy="9" r="6"/></symbol>
+    <symbol id="i-mars" viewBox="0 0 24 24"><path d="M16 3h5v5"/><path d="m21 3-6.75 6.75"/><circle cx="10" cy="14" r="6"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/></symbol>
+    <symbol id="i-brain" viewBox="0 0 24 24"><path d="M12 18V5"/><path d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4"/><path d="M17.707 6.294A3 3 0 1 0 12 5a3 3 0 1 0-5.707 1.294"/><path d="M17.996 5.125a4 4 0 0 1 2.526 5.77"/><path d="M18 18a4 4 0 0 0 2-7.465"/><path d="M19.967 17.482a4 4 0 1 1-7.967.517 4 4 0 1 1-7.967-.517"/><path d="M6 18a4 4 0 0 1-2-7.465"/><path d="M6.004 5.125a4 4 0 0 0-2.526 5.77"/></symbol>
+    <symbol id="i-wind" viewBox="0 0 24 24"><path d="M12.8 19.6A2 2 0 1 0 14 16H2"/><path d="M17.5 8a2.5 2.5 0 1 1 2 4H2"/><path d="M9.8 4.4A2 2 0 1 1 11 8H2"/></symbol>
+    <symbol id="i-bug" viewBox="0 0 24 24"><path d="M12 20v-9"/><path d="M14 7a4 4 0 0 1 4 4v3a6 6 0 0 1-12 0v-3a4 4 0 0 1 4-4z"/><path d="M14.12 3.88 16 2"/><path d="M21 21a4 4 0 0 0-3.81-4"/><path d="M21 5a4 4 0 0 1-3.55 3.97"/><path d="M22 13h-4"/><path d="M3 21a4 4 0 0 1 3.81-4"/><path d="M3 5a4 4 0 0 0 3.55 3.97"/><path d="M6 13H2"/><path d="m8 2 1.88 1.88"/><path d="M9 7.13V6a3 3 0 1 1 6 0v1.13"/></symbol>
+    <symbol id="i-car" viewBox="0 0 24 24"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></symbol>
+    <symbol id="i-helmet" viewBox="0 0 24 24"><path d="M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5"/><path d="M14 6a6 6 0 0 1 6 6v3"/><path d="M4 15v-3a6 6 0 0 1 6-6"/><rect x="2" y="15" width="20" height="4" rx="1"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-cpr" viewBox="0 0 24 24"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/><path d="M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M11 4.702a.7.7 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.7.7 0 0 0 11 19.298z"/><path d="m16.5 14.5 5-5"/><path d="m16.5 9.5 5 5"/></symbol>
+    <symbol id="i-bed" viewBox="0 0 24 24"><path d="M2 4v16"/><path d="M2 8h18a2 2 0 0 1 2 2v10"/><path d="M2 17h20"/><path d="M6 8v9"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/></symbol>
+    <symbol id="i-flask" viewBox="0 0 24 24"><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"/><path d="M6.453 15h11.094"/><path d="M8.5 2h7"/></symbol>
+    <symbol id="i-cold" viewBox="0 0 24 24"><path d="m10 20-1.25-2.5L6 18"/><path d="M10 4 8.75 6.5 6 6"/><path d="m14 20 1.25-2.5L18 18"/><path d="m14 4 1.25 2.5L18 6"/><path d="m17 21-3-6h-4"/><path d="m17 3-3 6 1.5 3"/><path d="M2 12h6.5L10 9"/><path d="m20 10-1.5 2 1.5 2"/><path d="M22 12h-6.5L14 15"/><path d="m4 10 1.5 2L4 14"/><path d="m7 21 3-6-1.5-3"/><path d="m7 3 3 6h4"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-bone" viewBox="0 0 24 24"><path d="M17 10c.7-.7 1.69 0 2.5 0a2.5 2.5 0 1 0 0-5 .5.5 0 0 1-.5-.5 2.5 2.5 0 1 0-5 0c0 .81.7 1.8 0 2.5l-7 7c-.7.7-1.69 0-2.5 0a2.5 2.5 0 0 0 0 5c.28 0 .5.22.5.5a2.5 2.5 0 1 0 5 0c0-.81-.7-1.8 0-2.5Z"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></symbol>
+    <symbol id="i-calls" viewBox="0 0 24 24"><path d="M13 2a9 9 0 0 1 9 9"/><path d="M13 6a5 5 0 0 1 5 5"/><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/></symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></symbol>
+    <symbol id="i-lungs" viewBox="0 0 24 24"><path d="M12 3v8.500l-2.500 2M12 11.500l2.500 2"/><path d="M9.500 7.500C6 7.500 2.500 13 2.500 18c0 2 1 3 2.500 3 3 0 4.500-1.500 4.500-4.500zM14.500 7.500c3.500 0 7 5.500 7 10.500 0 2-1 3-2.500 3-3 0-4.500-1.500-4.500-4.500z"/></symbol>
+  </svg>
+
 
   <!-- Kompakter Sticky Top Header mit direktem 112-Notruf-Button -->
   <header class="top-header">
@@ -895,7 +962,8 @@
           <h1>Erste Hilfe</h1>
         </div>
         <div class="header-actions">
-          <a href="tel:112" class="header-call-btn" aria-label="Notruf 112 anrufen">📞 112</a>
+          <button id="findBtn" class="theme-toggle" type="button" aria-label="Thema suchen" title="Thema suchen" aria-haspopup="dialog"><svg class="em" aria-hidden="true"><use href="#i-search"/></svg></button>
+          <a href="tel:112" class="header-call-btn" aria-label="Notruf 112 anrufen"><svg class="em" aria-hidden="true"><use href="#i-phone"/></svg>112</a>
           <button id="themeToggle" class="theme-toggle" type="button" aria-label="Farbschema wechseln" title="Hell / Dunkel wechseln">
             <svg id="iconSun" style="display:none;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="5"/>
@@ -925,13 +993,13 @@
       <div id="panel-herz" class="sub-panel active" data-group="start">
         <div class="card">
           <div class="card-top">
-            <div class="card-title">❤️ Herzinfarkt erkennen</div>
+            <div class="card-title"><svg class="em" aria-hidden="true"><use href="#i-heart"/></svg>Herzinfarkt erkennen</div>
             <span class="pill-tag">Notruf 112</span>
           </div>
 
           <div class="gender-grid">
             <div class="gender-box women">
-              <div class="gender-head">♀ Frauen (oft unspezifisch)</div>
+              <div class="gender-head"><svg class="em" aria-hidden="true"><use href="#i-venus"/></svg>Frauen (oft unspezifisch)</div>
               <ul class="compact-list">
                 <li><strong>Kurzatmigkeit / Atemnot</strong></li>
                 <li><strong>Übelkeit, Erbrechen</strong>, Magendruck</li>
@@ -941,7 +1009,7 @@
               </ul>
             </div>
             <div class="gender-box men">
-              <div class="gender-head">♂ Männer (oft klassisch)</div>
+              <div class="gender-head"><svg class="em" aria-hidden="true"><use href="#i-mars"/></svg>Männer (oft klassisch)</div>
               <ul class="compact-list">
                 <li><strong>Starke Brustschmerzen</strong> (&gt; 5 Min. bis „Vernichtungsschmerz“)</li>
                 <li>Ausstrahlung in <strong>linken Arm</strong>, Schulter, Hals, Kiefer oder Oberbauch</li>
@@ -954,8 +1022,8 @@
 
           <div class="action-box">
             <div class="action-head">
-              <span>⚡ Sofortmaßnahmen</span>
-              <a href="tel:112" class="mini-call">📞 112 wählen</a>
+              <span><svg class="em" aria-hidden="true"><use href="#i-zap"/></svg>Sofortmaßnahmen</span>
+              <a href="tel:112" class="mini-call"><svg class="em" aria-hidden="true"><use href="#i-phone"/></svg>112 wählen</a>
             </div>
             <ol class="action-list">
               <li><strong>Sofort 112 anrufen</strong> und Verdacht auf Herzinfarkt nennen.</li>
@@ -971,7 +1039,7 @@
       <div id="panel-schlag" class="sub-panel" data-group="start">
         <div class="card">
           <div class="card-top">
-            <div class="card-title">🧠 Schlaganfall erkennen</div>
+            <div class="card-title"><svg class="em" aria-hidden="true"><use href="#i-brain"/></svg>Schlaganfall erkennen</div>
             <span class="pill-tag">FAST-Test</span>
           </div>
 
@@ -984,7 +1052,7 @@
 
           <div class="gender-grid">
             <div class="gender-box women">
-              <div class="gender-head">♀ Zusätzliche Anzeichen bei Frauen</div>
+              <div class="gender-head"><svg class="em" aria-hidden="true"><use href="#i-venus"/></svg>Zusätzliche Anzeichen bei Frauen</div>
               <ul class="compact-list">
                 <li>Plötzliche <strong>Verwirrtheit</strong>, Desorientierung</li>
                 <li>Übelkeit, Erbrechen, plötzlicher Schluckauf</li>
@@ -993,7 +1061,7 @@
               </ul>
             </div>
             <div class="gender-box men">
-              <div class="gender-head">♂ Typische Anzeichen bei Männern</div>
+              <div class="gender-head"><svg class="em" aria-hidden="true"><use href="#i-mars"/></svg>Typische Anzeichen bei Männern</div>
               <ul class="compact-list">
                 <li>Plötzliche <strong>halbseitige Lähmung</strong> / Taubheit</li>
                 <li>Sprach- oder Wortfindungsstörungen</li>
@@ -1005,8 +1073,8 @@
 
           <div class="action-box">
             <div class="action-head">
-              <span>⚡ Sofortmaßnahmen</span>
-              <a href="tel:112" class="mini-call">📞 112 wählen</a>
+              <span><svg class="em" aria-hidden="true"><use href="#i-zap"/></svg>Sofortmaßnahmen</span>
+              <a href="tel:112" class="mini-call"><svg class="em" aria-hidden="true"><use href="#i-phone"/></svg>112 wählen</a>
             </div>
             <ol class="action-list">
               <li><strong>Sofort 112 wählen</strong> und genaue <strong>Uhrzeit des Symptombeginns</strong> notieren.</li>
@@ -1022,13 +1090,13 @@
       <div id="panel-lunge" class="sub-panel" data-group="start">
         <div class="card">
           <div class="card-top">
-            <div class="card-title">🫁 Lungenembolie erkennen</div>
+            <div class="card-title"><svg class="em" aria-hidden="true"><use href="#i-lungs"/></svg>Lungenembolie erkennen</div>
             <span class="pill-tag">Notruf 112</span>
           </div>
 
           <div class="gender-grid">
             <div class="gender-box women">
-              <div class="gender-head">♀ Besonderheiten bei Frauen</div>
+              <div class="gender-head"><svg class="em" aria-hidden="true"><use href="#i-venus"/></svg>Besonderheiten bei Frauen</div>
               <ul class="compact-list">
                 <li>Oft zunächst <strong>schleichende Luftnot</strong> bei geringer Belastung</li>
                 <li>Starkes Herzklopfen, Schwindel oder Ohnmacht</li>
@@ -1037,7 +1105,7 @@
               </ul>
             </div>
             <div class="gender-box men">
-              <div class="gender-head">♂ Typische Anzeichen bei Männern</div>
+              <div class="gender-head"><svg class="em" aria-hidden="true"><use href="#i-mars"/></svg>Typische Anzeichen bei Männern</div>
               <ul class="compact-list">
                 <li><strong>Plötzlich einsetzende Atemnot</strong></li>
                 <li><strong>Stechende Brustschmerzen</strong> beim tiefen Einatmen</li>
@@ -1049,8 +1117,8 @@
 
           <div class="action-box">
             <div class="action-head">
-              <span>⚡ Sofortmaßnahmen</span>
-              <a href="tel:112" class="mini-call">📞 112 wählen</a>
+              <span><svg class="em" aria-hidden="true"><use href="#i-zap"/></svg>Sofortmaßnahmen</span>
+              <a href="tel:112" class="mini-call"><svg class="em" aria-hidden="true"><use href="#i-phone"/></svg>112 wählen</a>
             </div>
             <ol class="action-list">
               <li><strong>Sofort 112 wählen</strong> und Verdacht auf Lungenembolie melden.</li>
@@ -1066,7 +1134,7 @@
       <div id="panel-atem" class="sub-panel" data-group="start">
         <div class="card">
           <div class="card-top">
-            <div class="card-title">😮‍💨 Verschlucken (Erstickungsgefahr)</div>
+            <div class="card-title"><svg class="em" aria-hidden="true"><use href="#i-wind"/></svg>Verschlucken (Erstickungsgefahr)</div>
             <span class="pill-tag">5 : 5 Wechsel</span>
           </div>
           <div class="step-item">
@@ -1101,7 +1169,7 @@
 
         <div class="card">
           <div class="card-top">
-            <div class="card-title">🐝 Schwellung der Atemwege &amp; Asthma</div>
+            <div class="card-title"><svg class="em" aria-hidden="true"><use href="#i-bug"/></svg>Schwellung der Atemwege &amp; Asthma</div>
             <span class="pill-tag blue">Oberkörper hoch</span>
           </div>
           <ul class="compact-list">
@@ -1118,7 +1186,7 @@
       <div id="panel-auto" class="sub-panel active" data-group="guide">
         <div class="card">
           <div class="card-top">
-            <div class="card-title">🚗 Unfallstelle absichern &amp; Notruf</div>
+            <div class="card-title"><svg class="em" aria-hidden="true"><use href="#i-car"/></svg>Unfallstelle absichern &amp; Notruf</div>
             <span class="pill-tag">Eigenschutz</span>
           </div>
 
@@ -1149,7 +1217,7 @@
 
         <div class="card">
           <div class="card-top">
-            <div class="card-title">⛑️ Rettung aus PKW &amp; Motorradhelm</div>
+            <div class="card-title"><svg class="em" aria-hidden="true"><use href="#i-helmet"/></svg>Rettung aus PKW &amp; Motorradhelm</div>
             <span class="pill-tag blue">Rautek-Griff</span>
           </div>
           <ul class="compact-list">
@@ -1163,7 +1231,7 @@
       <div id="panel-daheim" class="sub-panel" data-group="guide">
         <div class="card">
           <div class="card-top">
-            <div class="card-title">🏠 Stromunfall &amp; Eigenschutz daheim</div>
+            <div class="card-title"><svg class="em" aria-hidden="true"><use href="#i-home"/></svg>Stromunfall &amp; Eigenschutz daheim</div>
             <span class="pill-tag">Sicherheit zuerst</span>
           </div>
 
@@ -1190,7 +1258,7 @@
               <h4>Schock erkennen &amp; Schocklage richtig anwenden</h4>
               <p><strong>Anzeichen:</strong> Blasse/kalte Haut, kalter Schweiß auf der Stirn, Frieren, Unruhe.<br>
               <strong>Maßnahme:</strong> Flach hinlegen, <strong>Beine ca. 30 cm erhöht lagern</strong>, zudecken, beruhigen. <em>Ess-, Trink- und Rauchverbot!</em><br>
-              <strong>⚠️ Keine Schocklage bei:</strong> Bewusstlosigkeit, Kopf-/Brust-/Bauchverletzungen, Wirbelsäulen-/Becken-/Beinbrüchen sowie Atemnot oder Herzbeschwerden!</p>
+              <strong><svg class="em" aria-hidden="true"><use href="#i-warn"/></svg>Keine Schocklage bei:</strong> Bewusstlosigkeit, Kopf-/Brust-/Bauchverletzungen, Wirbelsäulen-/Becken-/Beinbrüchen sowie Atemnot oder Herzbeschwerden!</p>
             </div>
           </div>
         </div>
@@ -1200,7 +1268,7 @@
       <div id="panel-cpr" class="sub-panel" data-group="guide">
         <div class="card">
           <div class="card-top">
-            <div class="card-title">🫀 Keine Atmung – Wiederbelebung</div>
+            <div class="card-title"><svg class="em" aria-hidden="true"><use href="#i-cpr"/></svg>Keine Atmung – Wiederbelebung</div>
             <span class="pill-tag">30 : 2 Rhythmus</span>
           </div>
 
@@ -1214,8 +1282,8 @@
               </div>
             </div>
             <div class="cpr-metro-controls">
-              <button id="soundToggleBtn" class="sound-btn" type="button" title="Ton an/aus" aria-label="Taktgeber-Ton umschalten">🔊</button>
-              <button id="metroToggleBtn" class="metro-btn" type="button">▶ Start</button>
+              <button id="soundToggleBtn" class="sound-btn" type="button" title="Ton an/aus" aria-label="Taktgeber-Ton umschalten"><svg class="em" aria-hidden="true"><use href="#i-sound"/></svg></button>
+              <button id="metroToggleBtn" class="metro-btn" type="button"><svg class="em" aria-hidden="true"><use href="#i-play"/></svg>Start</button>
             </div>
           </div>
 
@@ -1254,7 +1322,7 @@
 
         <div class="card">
           <div class="card-top">
-            <div class="card-title">🛌 Bewusstlos + Atmung vorhanden: Stabile Seitenlage</div>
+            <div class="card-title"><svg class="em" aria-hidden="true"><use href="#i-bed"/></svg>Bewusstlos + Atmung vorhanden: Stabile Seitenlage</div>
             <span class="pill-tag blue">4 Schritte</span>
           </div>
           <ol class="action-list">
@@ -1271,16 +1339,16 @@
         <!-- 3. Schnellfilter-Leiste -->
         <div class="quick-filter-bar" role="group" aria-label="Spezialfall auswählen">
           <button type="button" class="qf-chip active" data-target-acc="all">Alle (6)</button>
-          <button type="button" class="qf-chip" data-target-acc="acc-brand">🔥 Verbrennung</button>
-          <button type="button" class="qf-chip" data-target-acc="acc-aetz">🧪 Verätzung</button>
-          <button type="button" class="qf-chip" data-target-acc="acc-kaelte">❄️ Unterkühlung</button>
-          <button type="button" class="qf-chip" data-target-acc="acc-krampf">⚡ Krampfanfall</button>
-          <button type="button" class="qf-chip" data-target-acc="acc-kopf">☀️ Kopf / Sonne</button>
-          <button type="button" class="qf-chip" data-target-acc="acc-bruch">🦴 Knochenbruch</button>
+          <button type="button" class="qf-chip" data-target-acc="acc-brand"><svg class="em" aria-hidden="true"><use href="#i-flame"/></svg>Verbrennung</button>
+          <button type="button" class="qf-chip" data-target-acc="acc-aetz"><svg class="em" aria-hidden="true"><use href="#i-flask"/></svg>Verätzung</button>
+          <button type="button" class="qf-chip" data-target-acc="acc-kaelte"><svg class="em" aria-hidden="true"><use href="#i-cold"/></svg>Unterkühlung</button>
+          <button type="button" class="qf-chip" data-target-acc="acc-krampf"><svg class="em" aria-hidden="true"><use href="#i-zap"/></svg>Krampfanfall</button>
+          <button type="button" class="qf-chip" data-target-acc="acc-kopf"><svg class="em" aria-hidden="true"><use href="#i-sun"/></svg>Kopf / Sonne</button>
+          <button type="button" class="qf-chip" data-target-acc="acc-bruch"><svg class="em" aria-hidden="true"><use href="#i-bone"/></svg>Knochenbruch</button>
         </div>
 
         <details id="acc-brand" class="trauma-acc" open>
-          <summary>🔥 Verbrennungen &amp; Verbrühungen</summary>
+          <summary><svg class="em" aria-hidden="true"><use href="#i-flame"/></svg>Verbrennungen &amp; Verbrühungen</summary>
           <div class="acc-body">
             <ul class="compact-list">
               <li><strong>Kleinflächig (z. B. Hand/Finger):</strong> Sofort max. <strong>10 Minuten mit handwarmem, fließendem Wasser</strong> kühlen (Schmerzlinderung).</li>
@@ -1291,7 +1359,7 @@
         </details>
 
         <details id="acc-aetz" class="trauma-acc" open>
-          <summary>🧪 Verätzungen (Auge, Haut &amp; Verschlucken)</summary>
+          <summary><svg class="em" aria-hidden="true"><use href="#i-flask"/></svg>Verätzungen (Auge, Haut &amp; Verschlucken)</summary>
           <div class="acc-body">
             <ul class="compact-list">
               <li><strong>Verätzung am Auge:</strong> Sofort mindestens <strong>20 Minuten</strong> unter fließendem Wasser spülen – Kopf dabei zur <strong>verätzten Seite neigen</strong> und vom inneren Augenwinkel nach außen spülen, damit das gesunde Auge geschützt bleibt. Danach beide Augen ruhigstellen/verbinden.</li>
@@ -1302,7 +1370,7 @@
         </details>
 
         <details id="acc-kaelte" class="trauma-acc" open>
-          <summary>❄️ Unterkühlung &amp; Erfrierungen</summary>
+          <summary><svg class="em" aria-hidden="true"><use href="#i-cold"/></svg>Unterkühlung &amp; Erfrierungen</summary>
           <div class="acc-body">
             <ul class="compact-list">
               <li><strong>Nicht bewegen oder massieren!</strong> Betroffene weder aktiv noch passiv bewegen (Gefahr des „Bergungstods“ durch kaltes Blut aus Armen/Beinen Richtung Herz!).</li>
@@ -1313,7 +1381,7 @@
         </details>
 
         <details id="acc-krampf" class="trauma-acc" open>
-          <summary>⚡ Hirnbedingter Krampfanfall</summary>
+          <summary><svg class="em" aria-hidden="true"><use href="#i-zap"/></svg>Hirnbedingter Krampfanfall</summary>
           <div class="acc-body">
             <ul class="compact-list">
               <li><strong>Verletzungsschutz:</strong> Gefährliche Gegenstände aus der unmittelbaren Umgebung wegräumen, Kopf weich unterpolstern.</li>
@@ -1324,7 +1392,7 @@
         </details>
 
         <details id="acc-kopf" class="trauma-acc" open>
-          <summary>☀️ Kopfverletzung &amp; Sonnenstich</summary>
+          <summary><svg class="em" aria-hidden="true"><use href="#i-sun"/></svg>Kopfverletzung &amp; Sonnenstich</summary>
           <div class="acc-body">
             <ul class="compact-list">
               <li><strong>Gewalteinwirkung auf den Kopf:</strong> Betroffene unbedingt liegen lassen (ein Arzt entscheidet über das Aufstehen!). Bei Bewusstlosigkeit stabile Seitenlage, bei Erbrechen Atemwege freihalten.</li>
@@ -1334,7 +1402,7 @@
         </details>
 
         <details id="acc-bruch" class="trauma-acc" open>
-          <summary>🦴 Knochenbrüche &amp; Wirbelsäule</summary>
+          <summary><svg class="em" aria-hidden="true"><use href="#i-bone"/></svg>Knochenbrüche &amp; Wirbelsäule</summary>
           <div class="acc-body">
             <ul class="compact-list">
               <li><strong>Arm-/Beinbruch:</strong> Verletzten Körperteil nicht unnötig bewegen oder einrenken, sondern in der vorgefundenen Lage durch Polsterung ruhigstellen.</li>
@@ -1353,12 +1421,12 @@
           <strong>Notruf 112</strong>
           <span>Rettungsdienst &amp; Feuerwehr • Kostenlos • 24/7</span>
         </div>
-        <a href="tel:112" class="call-pill-white">📞 112 anrufen</a>
+        <a href="tel:112" class="call-pill-white"><svg class="em" aria-hidden="true"><use href="#i-phone"/></svg>112 anrufen</a>
       </div>
 
       <div class="card">
         <div class="card-top">
-          <div class="card-title">📋 Die 5 W-Fragen beim Notruf</div>
+          <div class="card-title"><svg class="em" aria-hidden="true"><use href="#i-list"/></svg>Die 5 W-Fragen beim Notruf</div>
           <span class="pill-tag">Nicht auflegen!</span>
         </div>
         <div class="w-grid">
@@ -1368,11 +1436,15 @@
           <div class="w-box"><strong>4. Welche?</strong>Art der Verletzung</div>
           <div class="w-box"><strong>5. Warten!</strong>Auf Rückfragen warten</div>
         </div>
+        <div class="loc-box">
+          <button type="button" class="loc-btn" id="locBtn"><svg class="em" aria-hidden="true"><use href="#i-pin"/></svg>Mein Standort</button>
+          <div class="loc-out" id="locOut" role="status"></div>
+        </div>
       </div>
 
       <div class="card">
         <div class="card-top">
-          <div class="card-title">☎️ Wichtige Rufnummern</div>
+          <div class="card-title"><svg class="em" aria-hidden="true"><use href="#i-calls"/></svg>Wichtige Rufnummern</div>
         </div>
 
         <div class="num-row">
@@ -1402,7 +1474,7 @@
 
       <div class="card">
         <div class="card-top">
-          <div class="card-title">💡 Praxis-Wissen &amp; Merkhilfen (Malteser)</div>
+          <div class="card-title"><svg class="em" aria-hidden="true"><use href="#i-bulb"/></svg>Praxis-Wissen &amp; Merkhilfen (Malteser)</div>
           <span id="offlineBadge" class="pill-tag green" style="display:none;">✓ Offline bereit</span>
         </div>
         <ul class="compact-list">
@@ -1417,22 +1489,30 @@
 
   </main>
 
+  <dialog class="find" id="find" aria-label="Thema suchen">
+    <div class="find-top">
+      <input type="search" id="findIn" placeholder="Was ist passiert?" aria-label="Was ist passiert?" autocomplete="off" enterkeyhint="search">
+      <button type="button" class="find-close" id="findClose">Schließen</button>
+    </div>
+    <div class="find-list" id="findList"></div>
+  </dialog>
+
   <!-- Zweite schwebende Sub-Bar über der Haupt-Tabbar (verschwindet bei Tab "Infos") -->
   <div class="subbar-wrap">
     <!-- Sub-Bar für START (4 Kategorien) -->
     <div id="subnav-start" class="subbar visible" role="tablist" aria-label="Notfall auswählen">
-      <button class="seg-btn active" type="button" data-group="start" data-panel="panel-herz">❤️ Herz</button>
-      <button class="seg-btn" type="button" data-group="start" data-panel="panel-schlag">🧠 Schlaganfall</button>
-      <button class="seg-btn" type="button" data-group="start" data-panel="panel-lunge">🫁 Lunge</button>
-      <button class="seg-btn" type="button" data-group="start" data-panel="panel-atem">😮‍💨 Atemnot</button>
+      <button class="seg-btn active" type="button" data-group="start" data-panel="panel-herz"><svg class="em" aria-hidden="true"><use href="#i-heart"/></svg>Herz</button>
+      <button class="seg-btn" type="button" data-group="start" data-panel="panel-schlag"><svg class="em" aria-hidden="true"><use href="#i-brain"/></svg>Schlaganfall</button>
+      <button class="seg-btn" type="button" data-group="start" data-panel="panel-lunge"><svg class="em" aria-hidden="true"><use href="#i-lungs"/></svg>Lunge</button>
+      <button class="seg-btn" type="button" data-group="start" data-panel="panel-atem"><svg class="em" aria-hidden="true"><use href="#i-wind"/></svg>Atemnot</button>
     </div>
 
     <!-- Sub-Bar für LEITFADEN (4 Kategorien) -->
     <div id="subnav-guide" class="subbar" role="tablist" aria-label="Szenario auswählen">
-      <button class="seg-btn active" type="button" data-group="guide" data-panel="panel-auto">🚗 Auto</button>
-      <button class="seg-btn" type="button" data-group="guide" data-panel="panel-daheim">🏠 Daheim</button>
-      <button class="seg-btn" type="button" data-group="guide" data-panel="panel-cpr">🫀 HLW</button>
-      <button class="seg-btn" type="button" data-group="guide" data-panel="panel-trauma">🔥 Spezial</button>
+      <button class="seg-btn active" type="button" data-group="guide" data-panel="panel-auto"><svg class="em" aria-hidden="true"><use href="#i-car"/></svg>Auto</button>
+      <button class="seg-btn" type="button" data-group="guide" data-panel="panel-daheim"><svg class="em" aria-hidden="true"><use href="#i-home"/></svg>Daheim</button>
+      <button class="seg-btn" type="button" data-group="guide" data-panel="panel-cpr"><svg class="em" aria-hidden="true"><use href="#i-cpr"/></svg>HLW</button>
+      <button class="seg-btn" type="button" data-group="guide" data-panel="panel-trauma"><svg class="em" aria-hidden="true"><use href="#i-flame"/></svg>Spezial</button>
     </div>
   </div>
 
@@ -1493,7 +1573,7 @@
       });
 
       function ownTheme() {
-        try { return localStorage.getItem('overall-theme') || localStorage.getItem('dash-theme') || localStorage.getItem('erste-hilfe-theme'); } catch (e) { return null; }
+        try { return localStorage.getItem('overall-theme'); } catch (e) { return null; }
       }
       if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
         if (!ownTheme()) applyTheme(e.matches ? 'dark' : 'light', false);
@@ -1596,7 +1676,8 @@
 
       soundToggleBtn.addEventListener('click', () => {
         soundEnabled = !soundEnabled;
-        soundToggleBtn.textContent = soundEnabled ? '🔊' : '🔇';
+        soundToggleBtn.querySelector('use').setAttribute('href', soundEnabled ? '#i-sound' : '#i-mute');
+        soundToggleBtn.setAttribute('aria-pressed', String(soundEnabled));
       });
 
       // Bildschirm bleibt an, solange der Takt läuft (sonst setzt er im Ruhezustand aus)
@@ -1620,13 +1701,13 @@
           beatCount = 0;
           pulseOrb.textContent = '110';
           metroCountText.textContent = 'Rhythmus: „Stayin’ Alive“ • 30× drücken';
-          metroToggleBtn.textContent = '▶ Start';
+          metroToggleBtn.innerHTML = '<svg class="em" aria-hidden="true"><use href="#i-play"/></svg>Start';
           metroToggleBtn.classList.remove('running');
         } else {
           triggerBeat();
           metroTimer = setInterval(triggerBeat, Math.round(60000 / 110)); // 545 ms = 110 BPM
           keepAwake();
-          metroToggleBtn.textContent = '⏹ Stopp';
+          metroToggleBtn.innerHTML = '<svg class="em" aria-hidden="true"><use href="#i-stop"/></svg>Stopp';
           metroToggleBtn.classList.add('running');
         }
       });
@@ -1658,7 +1739,96 @@
       });
 
       // =====================================================================
-      // 5. PWA Service Worker Registrierung für GitHub Pages (Offline-Cache)
+      // 5. Schnellsuche und direkte Links (#panel-cpr, #acc-brand …)
+      // =====================================================================
+      const $ = (id) => document.getElementById(id);
+      function openTopic(id) {
+        const el = $(id), panel = el && el.closest('.sub-panel, #view-info');
+        if (!panel) return false;
+        const view = panel.closest('.view');
+        document.querySelector(`.tabbar button[data-target="${view.id}"]`).click();
+        const seg = document.querySelector(`.seg-btn[data-panel="${panel.id}"]`);
+        if (seg) seg.click();
+        const chip = document.querySelector(`.qf-chip[data-target-acc="${id}"]`);
+        if (chip) chip.click();
+        else if (el.classList.contains('card')) el.scrollIntoView({ block: 'start' });
+        return true;
+      }
+      // Alltagswörter je Thema (nur zum Finden, keine Anleitung)
+      const WORDS = {
+        'panel-herz': 'brustschmerzen engegefühl herzanfall infarkt',
+        'panel-schlag': 'lähmung gelähmt sprachstörung mundwinkel hirnschlag stroke',
+        'panel-lunge': 'embolie thrombose atemnot luftnot',
+        'panel-atem': 'ersticken erstickt fremdkörper heimlich husten baby kleinkind',
+        'panel-auto': 'verkehrsunfall autobahn warndreieck motorrad',
+        'panel-daheim': 'stromschlag bluten blutung schnitt finger ab ohnmacht kreislauf schock',
+        'panel-cpr': 'reanimation herzstillstand bewusstlos ohnmächtig atmet nicht defibrillator defi aed',
+        'acc-brand': 'verbrannt verbrüht heiß feuer', 'acc-aetz': 'säure lauge gift vergiftung reiniger auge',
+        'acc-kaelte': 'kälte erfroren eis ausgekühlt', 'acc-krampf': 'epilepsie epileptisch krampft fieberkrampf',
+        'acc-kopf': 'gehirnerschütterung sturz gestürzt hitzschlag hitze', 'acc-bruch': 'gebrochen bein arm rücken sturz gestürzt'
+      };
+      const norm = (t) => t.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss');
+      const topics = [];
+      document.querySelectorAll('.sub-panel, #view-info').forEach((panel) => {
+        const parts = panel.id === 'panel-trauma' ? panel.querySelectorAll('.trauma-acc') : panel.querySelectorAll('.card');
+        parts.forEach((el, n) => {
+          const head = el.querySelector('.card-title, summary');
+          if (!el.id) el.id = panel.id + '-' + (n + 1);
+          const steps = [...el.querySelectorAll('h4, li > strong:first-child')].map((x) => x.textContent.trim().replace(/:$/, ''));
+          topics.push({ id: el.id, title: head.textContent.trim(), icon: head.querySelector('use').getAttribute('href'),
+            steps, words: norm(WORDS[n === 0 ? panel.id : el.id] || WORDS[el.id] || ''), text: norm(el.textContent) });
+        });
+      });
+      const find = $('find'), findIn = $('findIn'), findList = $('findList');
+      function renderFind() {
+        const q = norm(findIn.value.trim()).split(/\s+/).filter(Boolean);
+        const hits = topics.map((t, n) => {
+          let score = q.length ? 0 : 1;
+          for (const w of q) {
+            const p = norm(t.title).includes(w) ? 5 : t.words.includes(w) ? 4 : t.text.includes(w) ? 1 : 0;
+            if (!p) return null;
+            score += p;
+          }
+          const step = q.length && !norm(t.title).includes(q[0]) ? t.steps.find((x) => norm(x).includes(q[0])) : '';
+          return { t, n, score, sub: step || '' };
+        }).filter(Boolean).sort((a, b) => b.score - a.score || a.n - b.n);
+        findList.replaceChildren(...hits.map(({ t, sub }) => {
+          const b = document.createElement('button');
+          b.type = 'button'; b.className = 'find-item';
+          b.innerHTML = `<svg class="em" aria-hidden="true"><use href="${t.icon}"/></svg><span><strong></strong></span>`;
+          b.querySelector('strong').textContent = t.title;
+          if (sub) { const s = document.createElement('small'); s.textContent = sub; b.lastChild.append(s); }
+          b.addEventListener('click', () => { find.close(); openTopic(t.id); });
+          return b;
+        }));
+        if (!hits.length) { const p = document.createElement('p'); p.className = 'find-none'; p.textContent = 'Kein Thema gefunden. Im Zweifel 112 anrufen, die Leitstelle hilft am Telefon.'; findList.append(p); }
+        findList.scrollTop = 0;
+      }
+      $('findBtn').addEventListener('click', () => { findIn.value = ''; renderFind(); find.showModal(); findIn.focus(); });
+      $('findClose').addEventListener('click', () => find.close());
+      find.addEventListener('click', (e) => { if (e.target === find) find.close(); });
+      findIn.addEventListener('input', renderFind);
+      findIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); const b = findList.querySelector('.find-item'); if (b) b.click(); } });
+      const fromHash = () => { if (location.hash.length > 1) openTopic(location.hash.slice(1)); };
+      window.addEventListener('hashchange', fromHash);
+      fromHash();
+
+      // Standort: nur auf dem Gerät, nichts wird gesendet oder gespeichert
+      $('locBtn').addEventListener('click', () => {
+        const out = $('locOut');
+        if (!navigator.geolocation) { out.textContent = 'Dieses Gerät kann den Standort nicht bestimmen.'; return; }
+        out.textContent = 'Standort wird bestimmt …';
+        navigator.geolocation.getCurrentPosition((p) => {
+          const f = (v) => v.toFixed(5).replace('.', ','), c = p.coords;
+          out.innerHTML = '<b></b><span></span>';
+          out.firstChild.textContent = f(Math.abs(c.latitude)) + (c.latitude < 0 ? ' Süd, ' : ' Nord, ') + f(Math.abs(c.longitude)) + (c.longitude < 0 ? ' West' : ' Ost');
+          out.lastChild.textContent = 'Auf ' + Math.round(c.accuracy) + ' m genau. Diese Zahlen kannst du am Telefon durchgeben.';
+        }, (e) => { out.textContent = e.code === 1 ? 'Standort ist für diese Seite nicht erlaubt.' : 'Standort nicht gefunden. Am besten im Freien noch einmal versuchen.'; },
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 });
+      });
+
+      // =====================================================================
+      // 6. PWA Service Worker Registrierung für GitHub Pages (Offline-Cache)
       // =====================================================================
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
         window.addEventListener('load', () => {
