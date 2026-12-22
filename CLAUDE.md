@@ -23,6 +23,7 @@ Sprache in UI, Kommentaren und Commits: Deutsch. Ausführliche Beschreibung: `RE
 ## Hinweise
 - Inhalte sind medizinische Hinweise: Texte nur mit Bedacht ändern, Notruf 112 immer sichtbar lassen (`.header-call-btn`, `.mini-call`).
 - Symbole aus dem SVG-Sprite am Anfang des `<body>` (`<svg class="em"><use href="#i-…">`), keine Emojis. Suche baut sich aus `.card`/`.trauma-acc` auf, Alltagswörter in `WORDS`.
+- Vorlesen (`startSay`) liest den Text der Karte, `SPOKEN` ändert nur die Aussprache. Persönliches nur lokal: `quickaid-zeiten` (Zeiten merken), `quickaid-pass` (Notfallpass), nie senden oder in Links aufnehmen.
 - Theme in `localStorage['overall-theme']`, Bootstrap-Skript im `<head>`.
 
 ## Design

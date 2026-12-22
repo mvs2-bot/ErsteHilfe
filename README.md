@@ -8,6 +8,9 @@ Offline-fähiger Erste-Hilfe-Leitfaden für den Notfall, direkt im Browser: [mvs
 - **Leitfäden:** Auto, Daheim, Herz-Lungen-Wiederbelebung mit Taktgeber (Ton an/aus), Spezialfälle wie Verbrennung, Verätzung, Unterkühlung, Krampfanfall, Kopf/Sonne und Knochenbruch
 - **Suche:** Lupe im Kopf findet jedes Thema, auch über Alltagswörter wie „gestürzt“ oder „Defi“; direkte Links wie `#panel-cpr`
 - **Mein Standort:** Koordinaten zum Durchgeben beim Notruf, nur auf dem Gerät (Infos)
+- **Vorlesen:** jedes Thema Punkt für Punkt über die Sprachausgabe des Geräts
+- **Zeiten merken:** Uhrzeiten wie „112 angerufen“ festhalten und teilen, nur auf dem Gerät (Infos)
+- **Notfallpass:** Allergien, Medikamente, Notfallkontakt, nur auf dem Gerät (Infos)
 - **Hell/Dunkel-Modus:** gemeinsame Einstellung mit dem Dashboard (`overall-theme`), ohne eigene Wahl folgt die Seite dem Gerät
 - **PWA:** installierbar (Icons für iPhone und Android) und offline nutzbar
 

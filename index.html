@@ -245,6 +245,34 @@
     .loc-out:not(:empty) { margin-top: 8px; }
     .loc-out b { display: block; font-size: 1.15rem; font-variant-numeric: tabular-nums; user-select: all; }
 
+    /* Vorlesen, Zeiten merken, Notfallpass */
+    .say { display: inline-flex; align-items: center; min-height: 32px; margin-left: auto; padding: 0 11px; border: 0; border-radius: 999px; background: var(--surface-2); color: var(--text); font: inherit; font-size: 0.75rem; font-weight: 600; white-space: nowrap; cursor: pointer; position: relative; }
+    .say::after { content: ""; position: absolute; inset: -6px 0; }
+    .say[aria-pressed="true"] { background: var(--blue-soft); }
+    .acc-body > .say { margin: 0 0 8px; }
+    .reading { scroll-margin: 76px 0 160px; background: var(--blue-soft); border-radius: 6px; box-shadow: 0 0 0 4px var(--blue-soft); }
+    .note { margin: 0 0 10px; font-size: 0.82rem; color: var(--text-secondary); }
+    .log-chips, .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn-row[hidden], .loc-btn[hidden] { display: none; }
+    .log-chips .qf-chip { min-height: 44px; white-space: normal; }
+    .log-list { list-style: none; margin: 10px 0 0; padding: 0; }
+    .log-list:empty { display: none; }
+    .log-list li { display: flex; align-items: center; gap: 12px; min-height: 48px; border-top: 1px solid var(--border); font-size: 0.88rem; }
+    .log-list b { font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+    .log-list span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .log-list small { display: block; color: var(--text-secondary); font-size: 0.78rem; }
+    .log-list button { width: 44px; height: 44px; border: 0; background: none; color: var(--text-secondary); cursor: pointer; }
+    .log-list button .em { margin: 0; }
+    .pass { margin: 0; display: grid; gap: 8px; }
+    .pass[hidden], .pass-form[hidden] { display: none; }
+    .pass div { padding: 9px 12px; border-radius: 10px; background: var(--surface-2); }
+    .pass dt { font-size: 0.78rem; color: var(--text-secondary); }
+    .pass dd { margin: 0; font-size: 1.05rem; font-weight: 600; white-space: pre-line; overflow-wrap: anywhere; }
+    .pass a { color: var(--blue); }
+    .pass-form { display: grid; gap: 10px; }
+    .pass-form label { display: grid; gap: 4px; font-size: 0.82rem; font-weight: 600; }
+    .pass-form input, .pass-form textarea { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); color: var(--text); font: inherit; font-size: 16px; font-weight: 400; resize: vertical; }
+
     /* Main Layout */
     .container {
       max-width: 720px;
@@ -947,6 +975,9 @@
     <symbol id="i-warn" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></symbol>
     <symbol id="i-stop" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="i-id" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><circle cx="8.5" cy="10.5" r="2.2"/><path d="M5 16.500c.6-1.700 1.900-2.500 3.500-2.500s2.900.8 3.500 2.500M15.500 9.500H19M15.500 13.500H19"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></symbol>
     <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></symbol>
     <symbol id="i-lungs" viewBox="0 0 24 24"><path d="M12 3v8.500l-2.500 2M12 11.500l2.500 2"/><path d="M9.500 7.500C6 7.500 2.500 13 2.500 18c0 2 1 3 2.500 3 3 0 4.500-1.500 4.500-4.500zM14.500 7.500c3.500 0 7 5.500 7 10.500 0 2-1 3-2.500 3-3 0-4.500-1.500-4.500-4.500z"/></symbol>
@@ -1442,6 +1473,37 @@
         </div>
       </div>
 
+      <div class="card" id="zeiten">
+        <div class="card-top">
+          <div class="card-title"><svg class="em" aria-hidden="true"><use href="#i-clock"/></svg>Zeiten merken</div>
+        </div>
+        <p class="note">Antippen speichert die Uhrzeit, zum Weitergeben an den Rettungsdienst.</p>
+        <div class="log-chips" id="logChips">
+          <button type="button" class="qf-chip">Notfall bemerkt</button>
+          <button type="button" class="qf-chip">112 angerufen</button>
+          <button type="button" class="qf-chip">Herzdruckmassage begonnen</button>
+          <button type="button" class="qf-chip">Schock mit AED</button>
+          <button type="button" class="qf-chip">Krampf begonnen</button>
+          <button type="button" class="qf-chip">Krampf vorbei</button>
+          <button type="button" class="qf-chip" data-own>Eigener Eintrag</button>
+        </div>
+        <ul class="log-list" id="logList" aria-live="polite"></ul>
+        <div class="btn-row" id="logActs" hidden>
+          <button type="button" class="loc-btn" id="logShare">Teilen</button>
+          <button type="button" class="loc-btn" id="logClear">Alle löschen</button>
+        </div>
+      </div>
+
+      <div class="card" id="notfallpass">
+        <div class="card-top">
+          <div class="card-title"><svg class="em" aria-hidden="true"><use href="#i-id"/></svg>Mein Notfallpass</div>
+          <button type="button" class="loc-btn" id="passEdit">Ausfüllen</button>
+        </div>
+        <p class="note" id="passNote">Allergien, Medikamente und Kontakt für Helfer. Bleibt nur auf diesem Gerät und wird nirgends hochgeladen.</p>
+        <dl class="pass" id="passView" hidden></dl>
+        <form class="pass-form" id="passForm" hidden autocomplete="off"></form>
+      </div>
+
       <div class="card">
         <div class="card-top">
           <div class="card-title"><svg class="em" aria-hidden="true"><use href="#i-calls"/></svg>Wichtige Rufnummern</div>
@@ -1715,7 +1777,7 @@
       // =====================================================================
       // 4. Schnellfilter-Leiste & Akkordeons im Panel "Spezial"
       // =====================================================================
-      const qfChips = document.querySelectorAll('.qf-chip');
+      const qfChips = document.querySelectorAll('.quick-filter-bar .qf-chip');
       const traumaAccs = document.querySelectorAll('.trauma-acc');
 
       qfChips.forEach(chip => {
@@ -1756,6 +1818,7 @@
       }
       // Alltagswörter je Thema (nur zum Finden, keine Anleitung)
       const WORDS = {
+        'zeiten': 'uhrzeit protokoll dauer notieren', 'notfallpass': 'allergie medikamente blutgruppe kontakt vorerkrankung ausweis',
         'panel-herz': 'brustschmerzen engegefühl herzanfall infarkt',
         'panel-schlag': 'lähmung gelähmt sprachstörung mundwinkel hirnschlag stroke',
         'panel-lunge': 'embolie thrombose atemnot luftnot',
@@ -1828,7 +1891,148 @@
       });
 
       // =====================================================================
-      // 6. PWA Service Worker Registrierung für GitHub Pages (Offline-Cache)
+      // 6. Vorlesen: liest die vorhandenen Texte Punkt für Punkt vor (Sprachausgabe des Geräts)
+      // =====================================================================
+      const synth = window.speechSynthesis;
+      let sayBtn = null, sayRun = 0;
+      // Nur Aussprache, der Inhalt bleibt gleich
+      const SPOKEN = [[/\/\s*Min\./g, ' Mal pro Minute'], [/×(?= Mal)/g, ''], [/112/g, '1 1 2'], [/116\s?117/g, '1 1 6, 1 1 7'], [/(\d+)\s*×/g, '$1 Mal'], [/(\d)\s*[–-]\s*(?=\d)/g, '$1 bis '], [/(\d+)\s*:\s*(\d+)/g, '$1 zu $2'],
+        [/>\s*/g, 'mehr als '], [/\bz\. ?B\./g, 'zum Beispiel'], [/\bmax\./g, 'maximal'], [/\bMin\./g, 'Minuten'], [/\bSek\./g, 'Sekunden'], [/\bggf\./g, 'gegebenenfalls'], [/\bca\./g, 'circa'], [/&/g, 'und'], [/\bvs\./g, 'und'], [/\bevtl\./g, 'eventuell'], [/-?\s*\/\s*/g, ', '], [/\s+([,.:;!?])/g, '$1'], [/\s+/g, ' ']];
+      const spoken = (el) => {
+        const c = el.cloneNode(true);
+        c.querySelectorAll('svg, button, a, .pill-tag').forEach((x) => x.remove());
+        [...c.children].forEach((x) => x.after(' ')); // „F“ + „Face“ nicht zusammenziehen
+        return SPOKEN.reduce((t, [a, b]) => t.replace(a, b), c.textContent).trim();
+      };
+      function stopSay() {
+        sayRun++;
+        if (!synth) return;
+        synth.cancel();
+        document.querySelectorAll('.reading').forEach((x) => x.classList.remove('reading'));
+        if (sayBtn) { sayBtn.setAttribute('aria-pressed', 'false'); sayBtn.lastChild.textContent = 'Vorlesen'; sayBtn = null; }
+      }
+      function startSay(btn, box) {
+        stopSay();
+        const run = sayRun;
+        // Kleinste Textblöcke in Lesereihenfolge; Knöpfe bleiben außen vor
+        const isText = (el) => !el.closest('button, a, .pill-tag') && [...el.childNodes].some((x) => x.nodeType === 3 && x.textContent.trim());
+        const parts = [];
+        (function walk(el) {
+          for (const ch of el.children) {
+            if (ch.matches('svg, button, a, .pill-tag, summary') || getComputedStyle(ch).display === 'none') continue;
+            if (isText(ch)) parts.push(ch); else walk(ch);
+          }
+        })(box);
+        const list = parts.map((el) => [el, spoken(el)]).filter(([, t]) => /[a-zäöü]/i.test(t));
+        sayBtn = btn; btn.setAttribute('aria-pressed', 'true'); btn.lastChild.textContent = 'Stopp';
+        const voice = synth.getVoices().find((v) => /^de/i.test(v.lang));
+        const next = (n) => {
+          if (run !== sayRun) return;
+          if (n) list[n - 1][0].classList.remove('reading');
+          if (n >= list.length) { stopSay(); return; }
+          const [el, text] = list[n], u = new SpeechSynthesisUtterance(text);
+          u.lang = 'de-DE'; if (voice) u.voice = voice;
+          u.onend = () => next(n + 1);
+          u.onerror = () => { if (run === sayRun) stopSay(); };
+          el.classList.add('reading');
+          el.scrollIntoView({ block: 'nearest' });
+          synth.speak(u);
+        };
+        next(0);
+      }
+      if (synth && window.SpeechSynthesisUtterance) {
+        document.querySelectorAll('.sub-panel .card, .trauma-acc').forEach((box) => {
+          const b = document.createElement('button');
+          b.type = 'button'; b.className = 'say'; b.setAttribute('aria-pressed', 'false');
+          b.innerHTML = '<svg class="em" aria-hidden="true"><use href="#i-sound"/></svg><span>Vorlesen</span>';
+          b.addEventListener('click', () => { if (b === sayBtn) stopSay(); else startSay(b, box); });
+          const top = box.querySelector('.card-top');
+          if (top) top.querySelector('.card-title').after(b); else box.querySelector('.acc-body').prepend(b);
+        });
+        document.querySelectorAll('.tabbar button, .seg-btn, .sub-panel .qf-chip').forEach((b) => b.addEventListener('click', stopSay));
+        window.addEventListener('pagehide', stopSay);
+      }
+
+      // =====================================================================
+      // 7. Zeiten merken und Notfallpass: nur im Speicher dieses Geräts
+      // =====================================================================
+      const load = (k, def) => { try { return JSON.parse(localStorage.getItem(k)) || def; } catch (e) { return def; } };
+      const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+      const raw = load('quickaid-zeiten', []);
+      let log = (Array.isArray(raw) ? raw : []).filter((x) => x && Number.isFinite(x.t) && typeof x.n === 'string');
+      const clock = (t) => new Date(t).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+      const day = (t) => new Date(t).toDateString() === new Date().toDateString() ? '' : new Date(t).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }) + ', ';
+      const ago = (t) => {
+        const m = Math.floor((Date.now() - t) / 60000);
+        return m < 1 ? 'gerade eben' : m < 60 ? 'vor ' + m + ' Min.' : m < 1440 ? 'vor ' + Math.floor(m / 60) + ' Std. ' + (m % 60) + ' Min.' : 'vor mehr als einem Tag';
+      };
+      function renderLog() {
+        $('logActs').hidden = !log.length;
+        $('logList').replaceChildren(...log.map((x) => {
+          const li = document.createElement('li');
+          li.innerHTML = '<b></b><span></span><button type="button"><svg class="em" aria-hidden="true"><use href="#i-x"/></svg></button>';
+          li.children[0].textContent = clock(x.t);
+          li.children[1].textContent = x.n;
+          const s = document.createElement('small'); s.textContent = day(x.t) + ago(x.t); li.children[1].append(s);
+          li.children[2].setAttribute('aria-label', x.n + ' löschen');
+          li.children[2].addEventListener('click', () => { log = log.filter((y) => y !== x); store('quickaid-zeiten', log); renderLog(); });
+          return li;
+        }));
+      }
+      $('logChips').addEventListener('click', (e) => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        const t = Date.now(); // Zeitpunkt des Antippens, nicht der Eingabe
+        const n = 'own' in b.dataset ? (prompt('Was soll neben der Uhrzeit stehen?') || '').trim().slice(0, 120) : b.textContent;
+        if (!n) return;
+        log.push({ t, n }); store('quickaid-zeiten', log); renderLog();
+      });
+      $('logClear').addEventListener('click', () => { if (confirm('Alle gemerkten Zeiten löschen?')) { log = []; store('quickaid-zeiten', log); renderLog(); } });
+      $('logShare').addEventListener('click', async () => {
+        const text = log.map((x) => day(x.t) + clock(x.t) + ' Uhr: ' + x.n).join('\n'), b = $('logShare');
+        try {
+          if (navigator.share) { await navigator.share({ text }); return; }
+          await navigator.clipboard.writeText(text); b.textContent = 'Kopiert';
+        } catch (e) { if (e.name === 'AbortError') return; b.textContent = 'Ging nicht'; }
+        setTimeout(() => { b.textContent = 'Teilen'; }, 1500);
+      });
+      setInterval(() => { if (log.length && !document.hidden && !$('logList').contains(document.activeElement)) renderLog(); }, 30000);
+      renderLog();
+
+      const PASS = [['name', 'Name'], ['born', 'Geburtsdatum'], ['blood', 'Blutgruppe'], ['allergy', 'Allergien', 1], ['meds', 'Medikamente', 1], ['ill', 'Vorerkrankungen', 1], ['contact', 'Notfallkontakt (Name)'], ['phone', 'Notfallkontakt (Telefon)'], ['doctor', 'Hausarzt oder Hausärztin']];
+      let pass = load('quickaid-pass', {});
+      function renderPass(edit) {
+        const rows = PASS.filter(([k]) => pass[k]);
+        $('passForm').hidden = !edit;
+        $('passView').hidden = edit || !rows.length;
+        $('passNote').hidden = !edit && rows.length > 0;
+        $('passEdit').hidden = edit;
+        $('passEdit').textContent = rows.length ? 'Ändern' : 'Ausfüllen';
+        $('passView').replaceChildren(...rows.map(([k, label]) => {
+          const d = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd');
+          dt.textContent = label;
+          if (k === 'phone') { const a = document.createElement('a'); a.href = 'tel:' + String(pass[k]).replace(/[^\d+]/g, ''); a.textContent = pass[k]; dd.append(a); } else dd.textContent = pass[k];
+          d.append(dt, dd); return d;
+        }));
+      }
+      PASS.forEach(([k, label, long]) => {
+        const l = document.createElement('label'), i = document.createElement(long ? 'textarea' : 'input');
+        l.textContent = label; i.name = k; i.maxLength = 500; if (long) i.rows = 2; if (k === 'phone') i.type = 'tel';
+        l.append(i); $('passForm').append(l);
+      });
+      $('passForm').insertAdjacentHTML('beforeend', '<div class="btn-row"><button class="loc-btn">Speichern</button><button type="button" class="loc-btn" id="passCancel">Abbrechen</button><button type="button" class="loc-btn" id="passClear">Alles löschen</button></div>');
+      $('passEdit').addEventListener('click', () => { PASS.forEach(([k]) => { $('passForm').elements[k].value = pass[k] || ''; }); renderPass(true); $('passForm').elements.name.focus(); });
+      $('passForm').addEventListener('submit', (e) => {
+        e.preventDefault(); pass = {};
+        PASS.forEach(([k]) => { const v = $('passForm').elements[k].value.trim(); if (v) pass[k] = v; });
+        store('quickaid-pass', pass); renderPass(false);
+      });
+      $('passCancel').addEventListener('click', () => renderPass(false));
+      $('passClear').addEventListener('click', () => { if (confirm('Notfallpass wirklich löschen?')) { pass = {}; try { localStorage.removeItem('quickaid-pass'); } catch (e) {} renderPass(false); } });
+      renderPass(false);
+
+      // =====================================================================
+      // 8. PWA Service Worker Registrierung für GitHub Pages (Offline-Cache)
       // =====================================================================
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
         window.addEventListener('load', () => {
