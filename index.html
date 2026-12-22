@@ -1577,10 +1577,24 @@
         soundToggleBtn.textContent = soundEnabled ? '🔊' : '🔇';
       });
 
+      // Bildschirm bleibt an, solange der Takt läuft (sonst setzt er im Ruhezustand aus)
+      let wake = null;
+      async function keepAwake() {
+        if (!metroTimer || wake || !('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
+        try {
+          const w = await navigator.wakeLock.request('screen');
+          if (!metroTimer) { w.release(); return; } // inzwischen gestoppt
+          wake = w;
+          w.addEventListener('release', () => { if (wake === w) wake = null; });
+        } catch (e) {}
+      }
+      document.addEventListener('visibilitychange', keepAwake);
+
       metroToggleBtn.addEventListener('click', () => {
         if (metroTimer) {
           clearInterval(metroTimer);
           metroTimer = null;
+          if (wake) { wake.release(); wake = null; }
           beatCount = 0;
           pulseOrb.textContent = '110';
           metroCountText.textContent = 'Rhythmus: „Stayin’ Alive“ • 30× drücken';
@@ -1589,6 +1603,7 @@
         } else {
           triggerBeat();
           metroTimer = setInterval(triggerBeat, Math.round(60000 / 110)); // 545 ms = 110 BPM
+          keepAwake();
           metroToggleBtn.textContent = '⏹ Stopp';
           metroToggleBtn.classList.add('running');
         }
