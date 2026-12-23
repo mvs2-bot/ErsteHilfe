@@ -7,8 +7,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f5f5f7",
-  "theme_color": "#f5f5f7",
+  "background_color": "#f2f2f7",
+  "theme_color": "#f2f2f7",
   "shortcuts": [
     { "name": "Wiederbelebung", "url": "./#panel-cpr", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Verschlucken", "url": "./#panel-atem", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },

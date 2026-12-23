@@ -28,6 +28,7 @@ Sprache in UI, Kommentaren und Commits: Deutsch. Ausführliche Beschreibung: `RE
 
 ## Design
 - Apple-Designsprache wie das mvs2-Dashboard: Systemschrift, Karten auf Grau, Linien-Symbole statt Emojis, Theme in `localStorage['overall-theme']`.
+- Akzent Signalrot `#c62828`: `--accent` für Schrift/Symbole (dunkel heller), `--accent-fill` (auch `--blue-fill`, `--green-fill`) für Flächen mit weißer Schrift. Icon flach mit 45°-Langschatten.
 - Neue Farben nur als CSS-Variable (hell **und** dunkel), nicht hart im Markup. `prefers-reduced-motion` beachten.
 
 ## Anzeigearten (Handy · Tablet · Desktop)
